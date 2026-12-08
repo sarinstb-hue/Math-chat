@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="kk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Математикалық чат</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./math-config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+    <script type="module" src="./chat.js"></script>
+</head>
+<body>
+    <main id="auth" class="auth-page">
+        <section class="auth-card">
+            <div class="brand"><span aria-hidden="true">∑</span> Математикалық чат</div>
+            <h1 id="auth-title">Чатқа кіру</h1>
+            <p id="auth-status" role="status">Қосылым тексеріліп жатыр…</p>
+            <form id="auth-form">
+                <label id="name-field" hidden>Аты-жөніңіз<input id="display-name" maxlength="80" autocomplete="name" disabled></label>
+                <label>Электрондық пошта<input id="email" type="email" autocomplete="email" required></label>
+                <label>Құпиясөз<input id="password" type="password" minlength="8" autocomplete="current-password" required></label>
+                <button id="auth-submit" disabled>Кіру</button>
+            </form>
+            <p><button id="auth-toggle" class="secondary" type="button" disabled>Тіркелу</button></p>
+        </section>
+    </main>
+    <main id="chat" class="chat-page" hidden>
+        <div class="chat">
+            <aside class="sidebar">
+                <div class="brand"><span aria-hidden="true">∑</span> Математикалық чат</div>
+                <h2>Пайдаланушылар</h2>
+                <nav id="people" aria-label="Пайдаланушылар"></nav>
+                <div class="account"><span id="own-name"></span><button id="sign-out" class="secondary">Шығу</button></div>
+            </aside>
+            <section class="conversation" aria-label="Жеке чат">
+                <div class="empty" id="empty"><h1>Жеке чат</h1><p>Хат алмасу үшін тізімнен пайдаланушыны таңдаңыз.</p></div>
+                <header class="conversation-header" id="conversation-header" hidden>
+                    <h1 id="peer-name"></h1>
+                    <button class="secondary" id="older" hidden>Алдыңғы хаттар</button>
+                </header>
+                <div id="messages" class="messages" tabindex="0" aria-label="Хабарламалар" hidden></div>
+                <p id="chat-status" class="sync-error" role="status" hidden></p>
+                <form id="composer" class="composer" hidden>
+                    <label for="message">Хабарлама</label>
+                    <textarea id="message" maxlength="16000" rows="2" placeholder="Хабарлама жазыңыз…"></textarea>
+                    <div class="composer-footer">
+                        <small>Формула үлгісі <code>\(x^2+1\)</code></small>
+                        <label class="file-picker">Фото тіркеу<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        <button id="send">Жіберу</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
