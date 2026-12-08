@@ -2,7 +2,7 @@ import { supabaseUrl, supabasePublishableKey } from './config.js';
 
 const $ = id => document.getElementById(id);
 const pageSize = 30;
-const fields = 'id,sender_id,body,has_photo,created_at';
+const fields = 'id,sender_id,body,created_at';
 let db;
 let account;
 let conversation;
@@ -101,7 +101,7 @@ function openChat(peer, button) {
 }
 
 function messagesFor(chat) {
-    return db.from('math_chat_messages').select(fields).or(
+    return db.from('math_chat_messages').select(fields).neq('body', '').or(
         'and(sender_id.eq.' + chat.user + ',recipient_id.eq.' + chat.peer.id + '),' +
         'and(sender_id.eq.' + chat.peer.id + ',recipient_id.eq.' + chat.user + ')'
     );
@@ -114,25 +114,6 @@ function makeMessage(row, chat) {
         const body = document.createElement('div');
         body.textContent = row.body;
         bubble.append(body);
-    }
-    if (row.has_photo) {
-        const button = document.createElement('button');
-        button.className = 'secondary photo-load';
-        button.textContent = 'Фотоны ашу';
-        button.onclick = async () => {
-            button.disabled = true;
-            const { data, error } = await db.from('math_chat_messages').select('photo').eq('id', row.id).single();
-            if (error || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(data?.photo || '')) {
-                button.textContent = 'Қайта жүктеу';
-                button.disabled = false;
-                return;
-            }
-            const photo = document.createElement('img');
-            photo.alt = 'Чатқа тіркелген фото';
-            photo.src = data.photo;
-            button.replaceWith(photo);
-        };
-        bubble.append(button);
     }
     const time = document.createElement('time');
     time.dateTime = row.created_at;
@@ -192,67 +173,36 @@ async function refreshMessages(chat, older = false) {
     }
 }
 
-async function encodePhoto(file) {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-        throw new Error('Көлемі 10 МБ-тан аспайтын JPG, PNG немесе WebP файлын таңдаңыз.');
-    }
-    const source = URL.createObjectURL(file);
-    try {
-        const image = new Image();
-        image.src = source;
-        await image.decode();
-        const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const context = canvas.getContext('2d');
-        context.fillStyle = '#fff';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        for (const quality of [.88, .74, .6, .46, .32]) {
-            const encoded = canvas.toDataURL('image/jpeg', quality);
-            if (encoded.length <= 450000) return encoded;
-        }
-        throw new Error('Фото тым үлкен. Өлшемі кішірек файлды таңдаңыз.');
-    } finally {
-        URL.revokeObjectURL(source);
-    }
-}
-
 $('composer').onsubmit = async event => {
     event.preventDefault();
     const chat = conversation;
     const body = $('message').value.trim();
-    const file = $('photo').files[0];
     if (!chat || $('send').disabled) return;
-    if (!body && !file) {
-        status('chat-status', 'Мәтін жазыңыз немесе фото тіркеңіз.');
+    if (!body) {
+        status('chat-status', 'Хабарлама мәтінін жазыңыз.');
         return;
     }
     $('send').disabled = true;
     $('message').readOnly = true;
-    $('photo').disabled = true;
     delete $('chat-status').dataset.sendError;
     status('chat-status', '');
     try {
-        const photo = file ? await encodePhoto(file) : null;
         if (chat !== conversation) return;
         const { error } = await db.from('math_chat_messages').insert({
-            sender_id: chat.user, recipient_id: chat.peer.id, body, photo
+            sender_id: chat.user, recipient_id: chat.peer.id, body
         });
         if (chat !== conversation) return;
         if (error) throw new Error('Хабарлама жіберілмеді. Қайталап көріңіз.');
         $('composer').reset();
         $('messages').scrollTop = $('messages').scrollHeight;
         await refreshMessages(chat);
-    } catch (error) {
+    } catch {
         if (chat !== conversation) return;
         $('chat-status').dataset.sendError = 'true';
-        status('chat-status', error instanceof DOMException ? 'Фото ашылмады. Басқа файлды таңдаңыз.' : error.message);
+        status('chat-status', 'Хабарлама жіберілмеді. Қайталап көріңіз.');
     } finally {
         $('send').disabled = false;
         $('message').readOnly = false;
-        $('photo').disabled = false;
     }
 };
 

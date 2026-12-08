@@ -129,10 +129,6 @@ button:disabled { opacity: .6; cursor: default; }
 .auth-page { background: radial-gradient(ellipse at top, #d9eeff, #edf4fd 64%); }
 .person { width: 100%; text-align: left; background: transparent; }
 .conversation-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-.bubble img { display: block; max-width: min(100%, 360px); max-height: 420px; object-fit: contain; border-radius: 8px; margin-top: .35rem; }
-.photo-load { margin-top: .35rem; }
-.file-picker { flex: 1 1 10rem; min-width: 0; font-size: .85rem; }
-.file-picker input { padding: .3rem; }
 @media (max-width: 560px) {
     .chat { display: flex; flex-direction: column; min-height: 560px; }
     .sidebar { flex: 0 0 auto; border-right: 0; border-bottom: 1px solid var(--border); }
